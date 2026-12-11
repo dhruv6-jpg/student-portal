@@ -1,0 +1,34 @@
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  min-height: 100vh;
+  transition: grid-template-columns 0.2s ease;
+
+  &--collapsed {
+    grid-template-columns: 72px 1fr;
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__content {
+    flex: 1;
+    padding: 28px 32px;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .shell,
+  .shell--collapsed {
+    grid-template-columns: 72px 1fr;
+  }
+  .shell__content {
+    padding: 20px 16px;
+  }
+}

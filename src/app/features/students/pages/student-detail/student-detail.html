@@ -1,0 +1,73 @@
+@if (student(); as s) {
+  <app-page-header [title]="s.name" [subtitle]="'Student #' + s.id">
+    <a class="btn" routerLink="/students">Back</a>
+    <a class="btn" [routerLink]="['/students', s.id, 'edit']">Edit</a>
+    <button type="button" class="btn btn--danger" (click)="remove()">Delete</button>
+  </app-page-header>
+
+  <div class="grid grid--2">
+    <section class="card">
+      <div class="card__header"><h2>Profile</h2></div>
+      <div class="card__body">
+        <div class="person" style="margin-bottom: 20px">
+          <span class="avatar avatar--lg">{{ initials(s.name) }}</span>
+          <div>
+            <strong style="font-size: 1.15rem">{{ s.name }}</strong><br />
+            <span class="muted">{{ s.email || 'No email on file' }}</span>
+          </div>
+        </div>
+        <dl class="dl">
+          <dt>Student ID</dt>
+          <dd>{{ s.id }}</dd>
+          <dt>Age</dt>
+          <dd>{{ s.age }}</dd>
+          <dt>Email</dt>
+          <dd>{{ s.email || '—' }}</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card__header"><h2>Enrollment</h2></div>
+      <div class="card__body stack">
+        @if (s.course ?? enrolledCourse(); as course) {
+          <div>
+            <span class="muted">Currently enrolled in</span><br />
+            <a [routerLink]="['/courses', course.id]" style="font-weight: 600; font-size: 1.1rem">{{ course.title }}</a>
+          </div>
+        } @else {
+          <span class="badge" style="align-self: flex-start">Not enrolled in any course</span>
+        }
+
+        @if (courseList().length) {
+          <div class="field">
+            <label for="course">{{ s.courseId != null ? 'Move to another course' : 'Enroll in a course' }}</label>
+            <div style="display: flex; gap: 8px">
+              <select id="course" style="flex: 1" [ngModel]="selectedCourseId()" (ngModelChange)="selectedCourseId.set($event)">
+                <option [ngValue]="null" disabled>Select a course…</option>
+                @for (c of courseList(); track c.id) {
+                  <option [ngValue]="c.id" [disabled]="c.id === s.courseId">{{ c.title }}</option>
+                }
+              </select>
+              <button type="button" class="btn btn--primary" [disabled]="selectedCourseId() == null || enrolling()" (click)="enroll()">
+                Enroll
+              </button>
+            </div>
+          </div>
+        } @else {
+          <p class="muted" style="margin: 0">No courses exist yet. <a routerLink="/courses/new">Create one</a>.</p>
+        }
+      </div>
+    </section>
+  </div>
+} @else if (notFound()) {
+  <app-empty-state icon="?" title="Student not found" message="This student may have been deleted.">
+    <a class="btn btn--primary" routerLink="/students">Back to students</a>
+  </app-empty-state>
+} @else {
+  <div class="card card__body stack">
+    <div class="skeleton" style="width: 40%; height: 22px"></div>
+    <div class="skeleton"></div>
+    <div class="skeleton" style="width: 70%"></div>
+  </div>
+}

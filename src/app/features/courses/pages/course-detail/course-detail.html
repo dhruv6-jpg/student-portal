@@ -1,0 +1,70 @@
+@if (course(); as c) {
+  <app-page-header [title]="c.title" [subtitle]="'Course #' + c.id + ' · ' + c.students.length + ' enrolled'">
+    <a class="btn" routerLink="/courses">Back</a>
+  </app-page-header>
+
+  <div class="stack">
+    <section class="card">
+      <div class="card__header"><h2>Enroll a student</h2></div>
+      <div class="card__body">
+        @if (candidates().length) {
+          <div style="display: flex; gap: 8px; max-width: 560px" class="field">
+            <select aria-label="Student" style="flex: 1" [ngModel]="selectedStudentId()" (ngModelChange)="selectedStudentId.set($event)">
+              <option [ngValue]="null" disabled>Select a student…</option>
+              @for (s of candidates(); track s.id) {
+                <option [ngValue]="s.id">{{ s.name }}{{ s.courseTitle ? ' (currently in ' + s.courseTitle + ')' : '' }}</option>
+              }
+            </select>
+            <button type="button" class="btn btn--primary" [disabled]="selectedStudentId() == null || enrolling()" (click)="enroll()">
+              Enroll
+            </button>
+          </div>
+        } @else {
+          <p class="muted" style="margin: 0">All students are already enrolled in this course.</p>
+        }
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card__header">
+        <h2>Enrolled students</h2>
+        <span class="badge badge--primary">{{ c.students.length }}</span>
+      </div>
+      @if (c.students.length === 0) {
+        <app-empty-state icon="☺" title="No students enrolled" message="Use the form above to enroll students." />
+      } @else {
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Email</th>
+                <th class="actions"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (s of c.students; track s.id) {
+                <tr>
+                  <td>
+                    <span class="person"><span class="avatar">{{ initials(s.name) }}</span>{{ s.name }}</span>
+                  </td>
+                  <td class="muted">{{ s.email || '—' }}</td>
+                  <td class="actions"><a class="btn btn--ghost btn--sm" [routerLink]="['/students', s.id]">View</a></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+} @else if (notFound()) {
+  <app-empty-state icon="?" title="Course not found">
+    <a class="btn btn--primary" routerLink="/courses">Back to courses</a>
+  </app-empty-state>
+} @else {
+  <div class="card card__body stack">
+    <div class="skeleton" style="width: 40%; height: 22px"></div>
+    <div class="skeleton"></div>
+  </div>
+}

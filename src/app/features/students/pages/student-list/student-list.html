@@ -1,0 +1,78 @@
+<app-page-header title="Students" [subtitle]="items().length + ' registered students'">
+  <a class="btn btn--primary" routerLink="new">+ Add student</a>
+</app-page-header>
+
+<div class="card">
+  <div class="card__header">
+    <input
+      class="search"
+      type="search"
+      placeholder="Search by name, email, course or id…"
+      aria-label="Search students"
+      [value]="query()"
+      (input)="query.set($any($event.target).value)"
+    />
+    <span class="muted">{{ filtered().length }} shown</span>
+  </div>
+
+  @if (loading()) {
+    <div class="card__body stack">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="skeleton"></div>
+      }
+    </div>
+  } @else if (filtered().length === 0) {
+    <app-empty-state
+      icon="☺"
+      [title]="query() ? 'No matching students' : 'No students yet'"
+      [message]="query() ? 'Try a different search term.' : 'Add your first student to get started.'"
+    >
+      @if (!query()) {
+        <a class="btn btn--primary" routerLink="new">+ Add student</a>
+      }
+    </app-empty-state>
+  } @else {
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th class="num">Age</th>
+            <th>Course</th>
+            <th class="actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of filtered(); track s.id) {
+            <tr>
+              <td>
+                <a class="person" [routerLink]="[s.id]" style="text-decoration: none; color: inherit">
+                  <span class="avatar">{{ initials(s.name) }}</span>
+                  <span>
+                    <strong>{{ s.name }}</strong><br />
+                    <span class="muted">{{ s.email || 'No email' }}</span>
+                  </span>
+                </a>
+              </td>
+              <td class="num">{{ s.age }}</td>
+              <td>
+                @if (s.courseTitle; as title) {
+                  <span class="badge badge--primary">{{ title }}</span>
+                } @else {
+                  <span class="badge">Not enrolled</span>
+                }
+              </td>
+              <td class="actions">
+                <a class="btn btn--ghost btn--sm" [routerLink]="[s.id]">View</a>
+                <a class="btn btn--ghost btn--sm" [routerLink]="[s.id, 'edit']">Edit</a>
+                <button type="button" class="btn btn--ghost btn--sm" style="color: var(--danger)" (click)="remove(s)">
+                  Delete
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

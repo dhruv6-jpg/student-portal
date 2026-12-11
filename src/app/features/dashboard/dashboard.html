@@ -1,0 +1,80 @@
+<app-page-header title="Dashboard" subtitle="Overview of students and course enrollment.">
+  <a class="btn" routerLink="/courses/new">+ Course</a>
+  <a class="btn btn--primary" routerLink="/students/new">+ Student</a>
+</app-page-header>
+
+<div class="stack">
+  <div class="grid grid--stats">
+    <app-stat-card label="Total students" [value]="loading() ? '–' : students().length" />
+    <app-stat-card label="Courses" [value]="loading() ? '–' : courses().length" />
+    <app-stat-card
+      label="Enrolled"
+      [value]="loading() ? '–' : enrolledCount()"
+      [hint]="enrollmentRate() + '% of students · ' + unenrolledCount() + ' not enrolled'"
+    />
+    <app-stat-card label="Average age" [value]="loading() ? '–' : (averageAge() | number: '1.0-1') ?? 0" />
+  </div>
+
+  <div class="grid grid--2">
+    <section class="card">
+      <div class="card__header">
+        <h2>Enrollment by course</h2>
+        <a routerLink="/courses">View all</a>
+      </div>
+      <div class="card__body stack">
+        @for (c of coursesBySize(); track c.id) {
+          <a [routerLink]="['/courses', c.id]" style="color: inherit; text-decoration: none">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 6px">
+              <span>{{ c.title }}</span>
+              <span class="muted">{{ c.students.length }}</span>
+            </div>
+            <div class="bar"><div class="bar__fill" [style.width.%]="(c.students.length / maxCourseSize()) * 100"></div></div>
+          </a>
+        } @empty {
+          @if (!loading()) {
+            <app-empty-state icon="❏" title="No courses yet">
+              <a class="btn btn--primary btn--sm" routerLink="/courses/new">Create course</a>
+            </app-empty-state>
+          }
+        }
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card__header">
+        <h2>Latest students</h2>
+        <a routerLink="/students">View all</a>
+      </div>
+      @if (recentStudents().length) {
+        <table class="table">
+          <tbody>
+            @for (s of recentStudents(); track s.id) {
+              <tr>
+                <td>
+                  <a class="person" [routerLink]="['/students', s.id]" style="color: inherit; text-decoration: none">
+                    <span class="avatar">{{ initials(s.name) }}</span>
+                    <span>
+                      <strong>{{ s.name }}</strong><br />
+                      <span class="muted">{{ s.email || 'No email' }}</span>
+                    </span>
+                  </a>
+                </td>
+                <td class="num">
+                  @if (s.courseTitle) {
+                    <span class="badge badge--primary">{{ s.courseTitle }}</span>
+                  } @else {
+                    <span class="badge">Not enrolled</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else if (!loading()) {
+        <app-empty-state icon="☺" title="No students yet">
+          <a class="btn btn--primary btn--sm" routerLink="/students/new">Add student</a>
+        </app-empty-state>
+      }
+    </section>
+  </div>
+</div>
