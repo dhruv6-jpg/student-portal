@@ -20,8 +20,13 @@ export class CourseService {
     return this.api.post<Course>(this.resource, payload);
   }
 
-  /** POST /courses/{courseId}/students/{studentId} */
+  /** POST /courses/{courseId}/students/{studentId} → 204; 409 if already enrolled; 404 if either is missing. */
   enrollStudent(courseId: number, studentId: number): Observable<void> {
     return this.api.post<void>(`${this.resource}/${courseId}/students/${studentId}`);
+  }
+
+  /** DELETE /courses/{courseId}/students/{studentId} → 204; 404 if not enrolled. */
+  unenrollStudent(courseId: number, studentId: number): Observable<void> {
+    return this.api.delete(`${this.resource}/${courseId}/students/${studentId}`);
   }
 }

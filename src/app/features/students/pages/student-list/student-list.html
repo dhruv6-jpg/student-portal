@@ -40,7 +40,7 @@
           <tr>
             <th>Student</th>
             <th class="num">Age</th>
-            <th>Course</th>
+            <th>Courses</th>
             <th class="actions">Actions</th>
           </tr>
         </thead>
@@ -62,11 +62,23 @@
               </td>
               <td class="num">{{ s.age }}</td>
               <td>
-                @if (s.courseTitle; as title) {
-                  <span class="badge badge--primary">{{ title }}</span>
-                } @else {
-                  <span class="badge">Not enrolled</span>
-                }
+                <div class="badges">
+                  @for (c of s.courses.slice(0, 2); track c.courseId) {
+                    <a
+                      class="badge badge--primary"
+                      [routerLink]="['/courses', c.courseId]"
+                      style="text-decoration: none"
+                      >{{ c.title }}</a
+                    >
+                  } @empty {
+                    <span class="badge">Not enrolled</span>
+                  }
+                  @if (s.courses.length > 2) {
+                    <span class="badge" [title]="courseTitles(s)"
+                      >+{{ s.courses.length - 2 }} more</span
+                    >
+                  }
+                </div>
               </td>
               <td class="actions">
                 <a class="btn btn--ghost btn--sm" [routerLink]="[s.id]">View</a>

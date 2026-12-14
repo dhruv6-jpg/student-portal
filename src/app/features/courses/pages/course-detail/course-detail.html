@@ -21,14 +21,17 @@
               <option [ngValue]="null" disabled>Select a student…</option>
               @for (s of candidates(); track s.id) {
                 <option [ngValue]="s.id">
-                  {{ s.name }}{{ s.courseTitle ? ' (currently in ' + s.courseTitle + ')' : '' }}
+                  {{ s.name }}
+                  @if (s.courses.length) {
+                    · in {{ s.courses.length }} {{ s.courses.length === 1 ? 'course' : 'courses' }}
+                  }
                 </option>
               }
             </select>
             <button
               type="button"
               class="btn btn--primary"
-              [disabled]="selectedStudentId() == null || enrolling()"
+              [disabled]="selectedStudentId() == null || busy()"
               (click)="enroll()"
             >
               Enroll
@@ -58,21 +61,41 @@
               <tr>
                 <th>Student</th>
                 <th>Email</th>
+                <th>Enrolled on</th>
+                <th class="num">Grade</th>
                 <th class="actions"></th>
               </tr>
             </thead>
             <tbody>
-              @for (s of c.students; track s.id) {
+              @for (s of rows(); track s.id) {
                 <tr>
                   <td>
-                    <span class="person"
-                      ><span class="avatar">{{ initials(s.name) }}</span
-                      >{{ s.name }}</span
-                    >
+                    <span class="person">
+                      <span class="avatar">{{ initials(s.name) }}</span>{{ s.name }}
+                    </span>
                   </td>
                   <td class="muted">{{ s.email || '—' }}</td>
+                  <td class="muted">
+                    {{ (s.enrollment?.enrolledAt | date: 'mediumDate') ?? '—' }}
+                  </td>
+                  <td class="num">
+                    @if (s.enrollment?.grade != null) {
+                      {{ s.enrollment!.grade | number: '1.0-2' }}
+                    } @else {
+                      <span class="muted">Not graded</span>
+                    }
+                  </td>
                   <td class="actions">
                     <a class="btn btn--ghost btn--sm" [routerLink]="['/students', s.id]">View</a>
+                    <button
+                      type="button"
+                      class="btn btn--ghost btn--sm"
+                      style="color: var(--danger)"
+                      [disabled]="busy()"
+                      (click)="unenroll(s)"
+                    >
+                      Remove
+                    </button>
                   </td>
                 </tr>
               }

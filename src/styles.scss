@@ -378,3 +378,9 @@ a {
     color: #b91c1c;
   }
 }
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}

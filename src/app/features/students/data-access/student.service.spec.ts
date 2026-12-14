@@ -21,7 +21,7 @@ describe('StudentService', () => {
     service.getAll().subscribe((list) => expect(list.length).toBe(1));
     const req = http.expectOne('/api/students');
     expect(req.request.method).toBe('GET');
-    req.flush([{ id: 1, name: 'A', age: 20, email: null, courseId: null, course: null }]);
+    req.flush([{ id: 1, name: 'A', age: 20, email: null, courses: [] }]);
   });
 
   it('PUTs /api/students/:id with the payload', () => {

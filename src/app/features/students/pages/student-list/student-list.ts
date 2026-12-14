@@ -41,10 +41,14 @@ export default class StudentList implements OnInit {
       (s) =>
         s.name.toLowerCase().includes(q) ||
         (s.email ?? '').toLowerCase().includes(q) ||
-        (s.courseTitle ?? '').toLowerCase().includes(q) ||
+        s.courses.some((c) => c.title.toLowerCase().includes(q)) ||
         String(s.id) === q,
     );
   });
+
+  protected courseTitles(s: StudentListItem): string {
+    return s.courses.map((c) => c.title).join(', ');
+  }
 
   ngOnInit(): void {
     this.load();

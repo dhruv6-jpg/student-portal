@@ -8,9 +8,16 @@
     <app-stat-card label="Total students" [value]="loading() ? '–' : students().length" />
     <app-stat-card label="Courses" [value]="loading() ? '–' : courses().length" />
     <app-stat-card
-      label="Enrolled"
-      [value]="loading() ? '–' : enrolledCount()"
-      [hint]="enrollmentRate() + '% of students · ' + unenrolledCount() + ' not enrolled'"
+      label="Enrollments"
+      [value]="loading() ? '–' : totalEnrollments()"
+      [hint]="
+        enrolledCount() +
+        ' students (' +
+        enrollmentRate() +
+        '%) · ' +
+        unenrolledCount() +
+        ' not enrolled'
+      "
     />
     <app-stat-card
       label="Average age"
@@ -72,8 +79,10 @@
                   </a>
                 </td>
                 <td class="num">
-                  @if (s.courseTitle) {
-                    <span class="badge badge--primary">{{ s.courseTitle }}</span>
+                  @if (s.courses.length) {
+                    <span class="badge badge--primary">
+                      {{ s.courses.length }} {{ s.courses.length === 1 ? 'course' : 'courses' }}
+                    </span>
                   } @else {
                     <span class="badge">Not enrolled</span>
                   }

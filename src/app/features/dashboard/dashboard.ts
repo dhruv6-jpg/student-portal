@@ -34,10 +34,14 @@ export default class Dashboard implements OnInit {
   protected readonly courses = signal<Course[]>([]);
 
   protected readonly enrolledCount = computed(
-    () => this.students().filter((s) => !!s.courseTitle).length,
+    () => this.students().filter((s) => s.courses.length > 0).length,
   );
   protected readonly unenrolledCount = computed(
     () => this.students().length - this.enrolledCount(),
+  );
+  /** Total rows in the Enrollments join table (a student can take several courses). */
+  protected readonly totalEnrollments = computed(() =>
+    this.students().reduce((sum, s) => sum + s.courses.length, 0),
   );
   protected readonly averageAge = computed(() => {
     const list = this.students();

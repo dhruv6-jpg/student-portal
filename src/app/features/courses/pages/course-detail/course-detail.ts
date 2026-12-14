@@ -1,3 +1,4 @@
+import { DatePipe, DecimalPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,18 +11,23 @@ import {
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { ConfirmService } from '../../../../core/services/confirm.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { initials } from '../../../../shared/utils/form-errors';
 import { StudentService } from '../../../students/data-access/student.service';
-import { StudentListItem } from '../../../students/models/student.model';
+import { EnrolledCourse, StudentListItem } from '../../../students/models/student.model';
 import { CourseService } from '../../data-access/course.service';
-import { Course } from '../../models/course.model';
+import { Course, CourseStudent } from '../../models/course.model';
+
+interface EnrolledStudentRow extends CourseStudent {
+  enrollment: EnrolledCourse | undefined;
+}
 
 @Component({
   selector: 'app-course-detail',
-  imports: [RouterLink, FormsModule, PageHeader, EmptyState],
+  imports: [RouterLink, FormsModule, DatePipe, DecimalPipe, PageHeader, EmptyState],
   templateUrl: './course-detail.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -30,6 +36,7 @@ export default class CourseDetail implements OnInit {
 
   private readonly courses = inject(CourseService);
   private readonly students = inject(StudentService);
+  private readonly confirm = inject(ConfirmService);
   private readonly notify = inject(NotificationService);
 
   protected readonly initials = initials;
@@ -37,12 +44,23 @@ export default class CourseDetail implements OnInit {
   protected readonly allStudents = signal<StudentListItem[]>([]);
   protected readonly notFound = signal(false);
   protected readonly selectedStudentId = signal<number | null>(null);
-  protected readonly enrolling = signal(false);
+  protected readonly busy = signal(false);
 
-  /** Students not yet in this course (a student can belong to one course at a time). */
+  /** Students not yet enrolled in this course. */
   protected readonly candidates = computed(() => {
     const enrolled = new Set(this.course()?.students.map((s) => s.id));
     return this.allStudents().filter((s) => !enrolled.has(s.id));
+  });
+
+  /** Course roster joined with each student's enrollment row (enrolled date, grade). */
+  protected readonly rows = computed<EnrolledStudentRow[]>(() => {
+    const c = this.course();
+    if (!c) return [];
+    const byId = new Map(this.allStudents().map((s) => [s.id, s]));
+    return c.students.map((s) => ({
+      ...s,
+      enrollment: byId.get(s.id)?.courses.find((e) => e.courseId === c.id),
+    }));
   });
 
   ngOnInit(): void {
@@ -53,15 +71,34 @@ export default class CourseDetail implements OnInit {
     const studentId = this.selectedStudentId();
     const c = this.course();
     if (studentId == null || !c) return;
-    this.enrolling.set(true);
+    this.busy.set(true);
     this.courses.enrollStudent(c.id, studentId).subscribe({
       next: () => {
         this.notify.success('Student enrolled.');
         this.selectedStudentId.set(null);
-        this.enrolling.set(false);
         this.load();
       },
-      error: () => this.enrolling.set(false),
+      error: () => this.busy.set(false),
+    });
+  }
+
+  protected async unenroll(student: CourseStudent): Promise<void> {
+    const c = this.course();
+    if (!c) return;
+    const ok = await this.confirm.ask({
+      title: 'Remove from course',
+      message: `Remove ${student.name} from "${c.title}"? Their grade for this course will be lost.`,
+      confirmText: 'Remove',
+      danger: true,
+    });
+    if (!ok) return;
+    this.busy.set(true);
+    this.courses.unenrollStudent(c.id, student.id).subscribe({
+      next: () => {
+        this.notify.success(`${student.name} removed from ${c.title}.`);
+        this.load();
+      },
+      error: () => this.busy.set(false),
     });
   }
 
@@ -73,8 +110,12 @@ export default class CourseDetail implements OnInit {
       next: ({ course, students }) => {
         this.course.set(course);
         this.allStudents.set(students);
+        this.busy.set(false);
       },
-      error: () => this.notFound.set(true),
+      error: () => {
+        this.busy.set(false);
+        this.notFound.set(true);
+      },
     });
   }
 }
