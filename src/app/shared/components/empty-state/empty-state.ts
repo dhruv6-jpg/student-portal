@@ -13,10 +13,20 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     </div>
   `,
   styles: `
-    .empty { text-align: center; padding: 48px 16px; }
-    .empty__icon { font-size: 2.2rem; opacity: 0.5; }
-    h3 { margin: 8px 0 4px; }
-    p { margin: 0 0 16px; }
+    .empty {
+      text-align: center;
+      padding: 48px 16px;
+    }
+    .empty__icon {
+      font-size: 2.2rem;
+      opacity: 0.5;
+    }
+    h3 {
+      margin: 8px 0 4px;
+    }
+    p {
+      margin: 0 0 16px;
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

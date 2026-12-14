@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { ConfirmService } from '../../../../core/services/confirm.service';
@@ -30,8 +38,11 @@ export default class StudentList implements OnInit {
     const q = this.query().trim().toLowerCase();
     if (!q) return this.items();
     return this.items().filter(
-      (s) => s.name.toLowerCase().includes(q) || (s.email ?? '').toLowerCase().includes(q) ||
-        (s.courseTitle ?? '').toLowerCase().includes(q) || String(s.id) === q,
+      (s) =>
+        s.name.toLowerCase().includes(q) ||
+        (s.email ?? '').toLowerCase().includes(q) ||
+        (s.courseTitle ?? '').toLowerCase().includes(q) ||
+        String(s.id) === q,
     );
   });
 

@@ -24,7 +24,13 @@
 
       <div class="field">
         <label for="age">Age *</label>
-        <input id="age" type="number" formControlName="age" [min]="rules.ageMin" [max]="rules.ageMax" />
+        <input
+          id="age"
+          type="number"
+          formControlName="age"
+          [min]="rules.ageMin"
+          [max]="rules.ageMax"
+        />
         @if (hasError('age')) {
           <span class="field__error">
             @if (form.controls.age.errors?.['server']; as msg) {

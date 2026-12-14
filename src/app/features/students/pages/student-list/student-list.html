@@ -25,7 +25,9 @@
     <app-empty-state
       icon="☺"
       [title]="query() ? 'No matching students' : 'No students yet'"
-      [message]="query() ? 'Try a different search term.' : 'Add your first student to get started.'"
+      [message]="
+        query() ? 'Try a different search term.' : 'Add your first student to get started.'
+      "
     >
       @if (!query()) {
         <a class="btn btn--primary" routerLink="new">+ Add student</a>
@@ -46,7 +48,11 @@
           @for (s of filtered(); track s.id) {
             <tr>
               <td>
-                <a class="person" [routerLink]="[s.id]" style="text-decoration: none; color: inherit">
+                <a
+                  class="person"
+                  [routerLink]="[s.id]"
+                  style="text-decoration: none; color: inherit"
+                >
                   <span class="avatar">{{ initials(s.name) }}</span>
                   <span>
                     <strong>{{ s.name }}</strong><br />
@@ -65,7 +71,12 @@
               <td class="actions">
                 <a class="btn btn--ghost btn--sm" [routerLink]="[s.id]">View</a>
                 <a class="btn btn--ghost btn--sm" [routerLink]="[s.id, 'edit']">Edit</a>
-                <button type="button" class="btn btn--ghost btn--sm" style="color: var(--danger)" (click)="remove(s)">
+                <button
+                  type="button"
+                  class="btn btn--ghost btn--sm"
+                  style="color: var(--danger)"
+                  (click)="remove(s)"
+                >
                   Delete
                 </button>
               </td>

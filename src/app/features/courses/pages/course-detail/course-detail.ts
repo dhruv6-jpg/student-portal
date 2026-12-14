@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -58,7 +66,10 @@ export default class CourseDetail implements OnInit {
   }
 
   private load(): void {
-    forkJoin({ course: this.courses.getById(+this.id()), students: this.students.getAll() }).subscribe({
+    forkJoin({
+      course: this.courses.getById(+this.id()),
+      students: this.students.getAll(),
+    }).subscribe({
       next: ({ course, students }) => {
         this.course.set(course);
         this.allStudents.set(students);

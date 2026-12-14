@@ -12,7 +12,10 @@
       [value]="loading() ? '–' : enrolledCount()"
       [hint]="enrollmentRate() + '% of students · ' + unenrolledCount() + ' not enrolled'"
     />
-    <app-stat-card label="Average age" [value]="loading() ? '–' : (averageAge() | number: '1.0-1') ?? 0" />
+    <app-stat-card
+      label="Average age"
+      [value]="loading() ? '–' : ((averageAge() | number: '1.0-1') ?? 0)"
+    />
   </div>
 
   <div class="grid grid--2">
@@ -28,7 +31,12 @@
               <span>{{ c.title }}</span>
               <span class="muted">{{ c.students.length }}</span>
             </div>
-            <div class="bar"><div class="bar__fill" [style.width.%]="(c.students.length / maxCourseSize()) * 100"></div></div>
+            <div class="bar">
+              <div
+                class="bar__fill"
+                [style.width.%]="(c.students.length / maxCourseSize()) * 100"
+              ></div>
+            </div>
           </a>
         } @empty {
           @if (!loading()) {
@@ -51,7 +59,11 @@
             @for (s of recentStudents(); track s.id) {
               <tr>
                 <td>
-                  <a class="person" [routerLink]="['/students', s.id]" style="color: inherit; text-decoration: none">
+                  <a
+                    class="person"
+                    [routerLink]="['/students', s.id]"
+                    style="color: inherit; text-decoration: none"
+                  >
                     <span class="avatar">{{ initials(s.name) }}</span>
                     <span>
                       <strong>{{ s.name }}</strong><br />

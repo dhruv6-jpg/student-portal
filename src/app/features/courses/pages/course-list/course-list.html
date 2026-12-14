@@ -16,7 +16,10 @@
 @if (loading()) {
   <div class="courses">
     @for (i of [1, 2, 3]; track i) {
-      <div class="card card__body stack"><div class="skeleton" style="width: 60%"></div><div class="skeleton"></div></div>
+      <div class="card card__body stack">
+        <div class="skeleton" style="width: 60%"></div>
+        <div class="skeleton"></div>
+      </div>
     }
   </div>
 } @else if (filtered().length === 0) {
@@ -34,7 +37,9 @@
         <span class="course__id muted">#{{ c.id }}</span>
         <h3>{{ c.title }}</h3>
         <div class="course__meta">
-          <span>{{ c.students.length }} {{ c.students.length === 1 ? 'student' : 'students' }}</span>
+          <span
+            >{{ c.students.length }} {{ c.students.length === 1 ? 'student' : 'students' }}</span
+          >
         </div>
         <div class="bar">
           <div class="bar__fill" [style.width.%]="(c.students.length / maxStudents()) * 100"></div>

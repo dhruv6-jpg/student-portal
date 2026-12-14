@@ -1,5 +1,8 @@
 @if (course(); as c) {
-  <app-page-header [title]="c.title" [subtitle]="'Course #' + c.id + ' · ' + c.students.length + ' enrolled'">
+  <app-page-header
+    [title]="c.title"
+    [subtitle]="'Course #' + c.id + ' · ' + c.students.length + ' enrolled'"
+  >
     <a class="btn" routerLink="/courses">Back</a>
   </app-page-header>
 
@@ -9,13 +12,25 @@
       <div class="card__body">
         @if (candidates().length) {
           <div style="display: flex; gap: 8px; max-width: 560px" class="field">
-            <select aria-label="Student" style="flex: 1" [ngModel]="selectedStudentId()" (ngModelChange)="selectedStudentId.set($event)">
+            <select
+              aria-label="Student"
+              style="flex: 1"
+              [ngModel]="selectedStudentId()"
+              (ngModelChange)="selectedStudentId.set($event)"
+            >
               <option [ngValue]="null" disabled>Select a student…</option>
               @for (s of candidates(); track s.id) {
-                <option [ngValue]="s.id">{{ s.name }}{{ s.courseTitle ? ' (currently in ' + s.courseTitle + ')' : '' }}</option>
+                <option [ngValue]="s.id">
+                  {{ s.name }}{{ s.courseTitle ? ' (currently in ' + s.courseTitle + ')' : '' }}
+                </option>
               }
             </select>
-            <button type="button" class="btn btn--primary" [disabled]="selectedStudentId() == null || enrolling()" (click)="enroll()">
+            <button
+              type="button"
+              class="btn btn--primary"
+              [disabled]="selectedStudentId() == null || enrolling()"
+              (click)="enroll()"
+            >
               Enroll
             </button>
           </div>
@@ -31,7 +46,11 @@
         <span class="badge badge--primary">{{ c.students.length }}</span>
       </div>
       @if (c.students.length === 0) {
-        <app-empty-state icon="☺" title="No students enrolled" message="Use the form above to enroll students." />
+        <app-empty-state
+          icon="☺"
+          title="No students enrolled"
+          message="Use the form above to enroll students."
+        />
       } @else {
         <div class="table-wrap">
           <table class="table">
@@ -46,10 +65,15 @@
               @for (s of c.students; track s.id) {
                 <tr>
                   <td>
-                    <span class="person"><span class="avatar">{{ initials(s.name) }}</span>{{ s.name }}</span>
+                    <span class="person"
+                      ><span class="avatar">{{ initials(s.name) }}</span
+                      >{{ s.name }}</span
+                    >
                   </td>
                   <td class="muted">{{ s.email || '—' }}</td>
-                  <td class="actions"><a class="btn btn--ghost btn--sm" [routerLink]="['/students', s.id]">View</a></td>
+                  <td class="actions">
+                    <a class="btn btn--ghost btn--sm" [routerLink]="['/students', s.id]">View</a>
+                  </td>
                 </tr>
               }
             </tbody>

@@ -1,5 +1,12 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { EmptyState } from '../../shared/components/empty-state/empty-state';
@@ -26,8 +33,12 @@ export default class Dashboard implements OnInit {
   protected readonly students = signal<StudentListItem[]>([]);
   protected readonly courses = signal<Course[]>([]);
 
-  protected readonly enrolledCount = computed(() => this.students().filter((s) => !!s.courseTitle).length);
-  protected readonly unenrolledCount = computed(() => this.students().length - this.enrolledCount());
+  protected readonly enrolledCount = computed(
+    () => this.students().filter((s) => !!s.courseTitle).length,
+  );
+  protected readonly unenrolledCount = computed(
+    () => this.students().length - this.enrolledCount(),
+  );
   protected readonly averageAge = computed(() => {
     const list = this.students();
     return list.length ? list.reduce((sum, s) => sum + s.age, 0) / list.length : 0;
@@ -38,11 +49,18 @@ export default class Dashboard implements OnInit {
   protected readonly coursesBySize = computed(() =>
     [...this.courses()].sort((a, b) => b.students.length - a.students.length).slice(0, 6),
   );
-  protected readonly maxCourseSize = computed(() => Math.max(1, ...this.courses().map((c) => c.students.length)));
-  protected readonly recentStudents = computed(() => [...this.students()].sort((a, b) => b.id - a.id).slice(0, 5));
+  protected readonly maxCourseSize = computed(() =>
+    Math.max(1, ...this.courses().map((c) => c.students.length)),
+  );
+  protected readonly recentStudents = computed(() =>
+    [...this.students()].sort((a, b) => b.id - a.id).slice(0, 5),
+  );
 
   ngOnInit(): void {
-    forkJoin({ students: this.studentService.getAll(), courses: this.courseService.getAll() }).subscribe({
+    forkJoin({
+      students: this.studentService.getAll(),
+      courses: this.courseService.getAll(),
+    }).subscribe({
       next: ({ students, courses }) => {
         this.students.set(students);
         this.courses.set(courses);

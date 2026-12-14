@@ -23,9 +23,17 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       flex-wrap: wrap;
       margin-bottom: 24px;
     }
-    h1 { margin: 0 0 4px; font-size: 1.6rem; }
-    p { margin: 0; }
-    .page-header__actions { display: flex; gap: 8px; }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.6rem;
+    }
+    p {
+      margin: 0;
+    }
+    .page-header__actions {
+      display: flex;
+      gap: 8px;
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

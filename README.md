@@ -15,13 +15,16 @@ In development, calls to `/api/*` are proxied to `http://localhost:5123` by `pro
 ```
 src/app
 ├── core/                 # singletons, app-wide plumbing (import once)
+│   ├── auth/             # AuthService (signals), JWT decode, token storage, authGuard / guestGuard
 │   ├── config/           # APP_CONFIG injection token (from environments/)
-│   ├── interceptors/     # loading + error (ProblemDetails → ApiError, toasts)
+│   ├── http/             # HttpContext tokens (PUBLIC_ENDPOINT, SKIP_ERROR_TOAST)
+│   ├── interceptors/     # auth (Bearer + 401 sign-out), loading, error (ProblemDetails → ApiError, toasts)
 │   ├── models/           # ApiError
 │   └── services/         # ApiService, LoadingService, NotificationService, ConfirmService
-├── layout/               # Shell (sidebar + topbar + <router-outlet>), navigation config
+├── layout/               # Shell (sidebar + topbar + <router-outlet>), AuthLayout (login/register), navigation
 ├── shared/               # reusable dumb components + utils (page-header, stat-card, empty-state, toast, confirm dialog)
 └── features/             # lazy-loaded feature areas
+    ├── auth/             # pages/{login,register} · auth.routes.ts
     ├── dashboard/
     ├── students/         # data-access/ · models/ · pages/{list,form,detail} · students.routes.ts
     ├── courses/          # data-access/ · models/ · pages/{list,form,detail} · courses.routes.ts
@@ -35,9 +38,16 @@ route params bound to inputs (`withComponentInputBinding`), functional intercept
 
 | Endpoint | UI |
 | --- | --- |
+| `POST /auth/login`, `POST /auth/register` | Sign-in, create account (auto sign-in after register) |
 | `GET/POST /students`, `GET/PUT/DELETE /students/{id}` | Students list, create/edit form, detail, delete |
 | `GET/POST /courses`, `GET /courses/{id}` | Courses list, create form, detail |
 | `POST /courses/{courseId}/students/{studentId}` | Enroll from student detail or course detail |
+
+## Authentication
+
+- JWT from `POST /auth/login` is kept in localStorage (`TokenStorage`) and attached as `Authorization: Bearer …` to API calls.
+- Everything under the shell is protected by `authGuard`; `/auth/*` uses `guestGuard`. Unauthenticated users are sent to `/auth/login?returnUrl=…`.
+- A 401 from the API, or the token reaching `exp`, signs the user out and returns them to login.
 
 ## Tests
 

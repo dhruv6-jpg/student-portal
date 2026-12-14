@@ -76,7 +76,10 @@ export default class StudentDetail implements OnInit {
   }
 
   private load(): void {
-    forkJoin({ student: this.students.getById(+this.id()), courses: this.courses.getAll() }).subscribe({
+    forkJoin({
+      student: this.students.getById(+this.id()),
+      courses: this.courses.getAll(),
+    }).subscribe({
       next: ({ student, courses }) => {
         this.student.set(student);
         this.courseList.set(courses);

@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
@@ -18,7 +25,9 @@ export default class CourseList implements OnInit {
   protected readonly loading = signal(true);
   protected readonly items = signal<Course[]>([]);
   protected readonly query = signal('');
-  protected readonly maxStudents = computed(() => Math.max(1, ...this.items().map((c) => c.students.length)));
+  protected readonly maxStudents = computed(() =>
+    Math.max(1, ...this.items().map((c) => c.students.length)),
+  );
   protected readonly filtered = computed(() => {
     const q = this.query().trim().toLowerCase();
     return q ? this.items().filter((c) => c.title.toLowerCase().includes(q)) : this.items();

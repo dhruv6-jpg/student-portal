@@ -50,7 +50,14 @@ export default class CourseForm {
   protected readonly rules = COURSE_RULES;
   protected readonly saving = signal(false);
   protected readonly form = inject(NonNullableFormBuilder).group({
-    title: ['', [Validators.required, Validators.minLength(COURSE_RULES.titleMin), Validators.maxLength(COURSE_RULES.titleMax)]],
+    title: [
+      '',
+      [
+        Validators.required,
+        Validators.minLength(COURSE_RULES.titleMin),
+        Validators.maxLength(COURSE_RULES.titleMax),
+      ],
+    ],
   });
 
   protected submit(): void {

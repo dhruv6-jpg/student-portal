@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { NotificationService } from '../../../../core/services/notification.service';
@@ -27,15 +35,31 @@ export default class StudentForm implements OnInit {
   protected readonly saving = signal(false);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
-    name: ['', [Validators.required, Validators.minLength(STUDENT_RULES.nameMin), Validators.maxLength(STUDENT_RULES.nameMax)]],
-    age: [null as number | null, [Validators.required, Validators.min(STUDENT_RULES.ageMin), Validators.max(STUDENT_RULES.ageMax)]],
+    name: [
+      '',
+      [
+        Validators.required,
+        Validators.minLength(STUDENT_RULES.nameMin),
+        Validators.maxLength(STUDENT_RULES.nameMax),
+      ],
+    ],
+    age: [
+      null as number | null,
+      [
+        Validators.required,
+        Validators.min(STUDENT_RULES.ageMin),
+        Validators.max(STUDENT_RULES.ageMax),
+      ],
+    ],
     email: ['', [Validators.email]],
   });
 
   ngOnInit(): void {
     const id = this.id();
     if (id) {
-      this.service.getById(+id).subscribe((s) => this.form.patchValue({ name: s.name, age: s.age, email: s.email ?? '' }));
+      this.service
+        .getById(+id)
+        .subscribe((s) => this.form.patchValue({ name: s.name, age: s.age, email: s.email ?? '' }));
     }
   }
 
@@ -50,7 +74,11 @@ export default class StudentForm implements OnInit {
       return;
     }
     const raw = this.form.getRawValue();
-    const payload: StudentPayload = { name: raw.name.trim(), age: raw.age, email: raw.email.trim() || null };
+    const payload: StudentPayload = {
+      name: raw.name.trim(),
+      age: raw.age,
+      email: raw.email.trim() || null,
+    };
     const id = this.id();
     const request$ = id ? this.service.update(+id, payload) : this.service.create(payload);
 
@@ -62,7 +90,8 @@ export default class StudentForm implements OnInit {
       },
       error: (err) => {
         this.saving.set(false);
-        if (applyServerErrors(this.form, err)) this.notify.error('Please fix the highlighted fields.');
+        if (applyServerErrors(this.form, err))
+          this.notify.error('Please fix the highlighted fields.');
       },
     });
   }

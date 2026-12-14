@@ -1,6 +1,7 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
+import { SKIP_ERROR_TOAST } from '../http/http-context.tokens';
 import { ApiError } from '../models/api-error.model';
 import { NotificationService } from '../services/notification.service';
 
@@ -17,8 +18,11 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         return throwError(() => err);
       }
       const apiError = toApiError(err);
-      // 400 with field errors is surfaced inline by forms; everything else gets a toast.
-      if (!(apiError.status === 400 && Object.keys(apiError.fieldErrors).length)) {
+      // Inline-handled errors: 400 with field errors (forms) or requests that opted out.
+      const handledInline =
+        req.context.get(SKIP_ERROR_TOAST) ||
+        (apiError.status === 400 && Object.keys(apiError.fieldErrors).length > 0);
+      if (!handledInline) {
         notify.error(apiError.detail ?? apiError.title);
       }
       return throwError(() => apiError);
@@ -34,14 +38,35 @@ function toApiError(err: HttpErrorResponse): ApiError {
     fieldErrors[field.charAt(0).toLowerCase() + field.slice(1)] = messages;
   }
 
-  let title: string = body.title ?? (typeof err.error === 'string' && err.error ? err.error : '');
-  if (!title) {
-    title =
-      err.status === 0
-        ? 'Cannot reach the API. Is the .NET server running on http://localhost:5123?'
-        : err.status === 404
-          ? 'The requested record was not found.'
-          : `Request failed (${err.status} ${err.statusText}).`;
+  // Never show server internals (stack traces, exception text) to the user; log them for developers.
+  if (err.status >= 500) {
+    console.error(`[API ${err.status}] ${err.url}`, err.error);
+    return {
+      status: err.status,
+      title: `Something went wrong on the server (${err.status}). Please try again later.`,
+      fieldErrors,
+    };
   }
+
+  // Plain-text bodies are only trusted as a message when short (not a dumped exception).
+  const textBody = typeof err.error === 'string' && err.error.length <= 200 ? err.error : '';
+  const title: string = body.message ?? body.title ?? (textBody || defaultMessage(err.status));
   return { status: err.status, title, detail: body.detail, fieldErrors };
+}
+
+function defaultMessage(status: number): string {
+  switch (status) {
+    case 0:
+      return 'Cannot reach the API. Is the .NET server running on http://localhost:5123?';
+    case 401:
+      return 'Your session has expired. Please sign in again.';
+    case 403:
+      return 'You do not have permission to do that.';
+    case 404:
+      return 'The requested record was not found.';
+    case 409:
+      return 'This conflicts with existing data.';
+    default:
+      return `Request failed (${status}).`;
+  }
 }

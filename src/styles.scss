@@ -335,3 +335,46 @@ a {
     background-position: -200% 0;
   }
 }
+
+/* ---------- Auth pages ---------- */
+.auth-title {
+  margin: 0 0 4px;
+  font-size: 1.4rem;
+}
+
+.auth-subtitle {
+  margin: 0 0 22px;
+}
+
+.auth-footer {
+  margin: 20px 0 0;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.form .btn--block {
+  width: 100%;
+  padding: 10px 16px;
+}
+
+.input-group {
+  display: flex;
+  gap: 6px;
+
+  input {
+    flex: 1;
+  }
+}
+
+.alert {
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+
+  &--error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+  }
+}

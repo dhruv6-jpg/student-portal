@@ -49,3 +49,16 @@
     background-position: -200% 0;
   }
 }
+
+.topbar__user {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .topbar__email {
+    display: none;
+  }
+}

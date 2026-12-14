@@ -1,0 +1,49 @@
+<h1 class="auth-title">Sign in</h1>
+<p class="muted auth-subtitle">Welcome back. Sign in to manage students and courses.</p>
+
+@if (error()) {
+  <div class="alert alert--error" role="alert">{{ error() }}</div>
+}
+
+<form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="field">
+    <label for="email">Email</label>
+    <input id="email" type="email" formControlName="email" autocomplete="username" autofocus />
+    @if (form.controls.email.invalid && form.controls.email.touched) {
+      <span class="field__error">Enter a valid email address.</span>
+    }
+  </div>
+
+  <div class="field">
+    <label for="password">Password</label>
+    <div class="input-group">
+      <input
+        id="password"
+        [type]="showPassword() ? 'text' : 'password'"
+        formControlName="password"
+        autocomplete="current-password"
+      />
+      <button
+        type="button"
+        class="btn btn--ghost btn--sm"
+        (click)="showPassword.set(!showPassword())"
+      >
+        {{ showPassword() ? 'Hide' : 'Show' }}
+      </button>
+    </div>
+    @if (form.controls.password.invalid && form.controls.password.touched) {
+      <span class="field__error">Password is required.</span>
+    }
+  </div>
+
+  <button type="submit" class="btn btn--primary btn--block" [disabled]="submitting()">
+    {{ submitting() ? 'Signing in…' : 'Sign in' }}
+  </button>
+</form>
+
+<p class="auth-footer muted">
+  Don't have an account?
+  <a routerLink="/auth/register" [queryParams]="returnUrl() ? { returnUrl: returnUrl() } : {}"
+    >Create one</a
+  >
+</p>
